@@ -175,31 +175,45 @@ const G1 = [
    <div class="section-h">Recent</div>
    <div class="card nav-wrap" data-go="tracker"><div class="row"><div><div class="h3">Royal Oak · Fri 27 Jun</div><div class="muted green">✓ Paid $300 · super sorted</div></div><span style="font-size:18px">›</span></div></div>
    ${tab('home')}`},
- {id:'creategig',cap:'9 · Create gig — enter the fee, super auto-calculates. No jargon.',
+ {id:'creategig',cap:'9 · Create gig — search 6,950+ real AU venues, super calculates live',
   html:`<div class="appbar"><span class="back nav-wrap" data-go="home">‹</span><div class="h2">New gig</div></div>
-   <div class="field"><span class="t2">Venue</span>The Cricketers Arms</div>
+   <div style="position:relative">
+     <div class="field" style="margin-bottom:0;padding-bottom:8px"><span class="t2">Venue — type to search real AU venues</span>
+       <input id="venueInput" autocomplete="off" placeholder="e.g. Cricketers, Tote, Corner Hotel…"
+         style="width:100%;background:transparent;border:none;outline:none;color:var(--txt);font-size:14px;padding:2px 0"></div>
+     <div id="venueResults" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:50;background:var(--surface2);
+       border:1px solid var(--div);border-radius:11px;margin-top:4px;max-height:188px;overflow-y:auto"></div>
+   </div>
    <div class="field"><span class="t2">Date &amp; time</span>Fri 4 Jul 2026 · 8:00pm</div>
    <div class="field"><span class="t2">Band</span>The Sundowners (4-piece)</div>
-   <div class="field"><span class="t2">Performance fee</span>$1,300.00</div>
+   <div class="field" style="padding-bottom:8px"><span class="t2">Performance fee (drag or type)</span>
+     <div class="row" style="align-items:center;gap:10px;margin-top:4px">
+       <span class="gold" style="font-weight:700">$</span>
+       <input id="feeInput" type="number" value="1300" min="0" step="50"
+         style="width:90px;background:transparent;border:none;outline:none;color:var(--txt);font-size:16px;font-weight:700">
+       <input id="feeRange" type="range" min="200" max="3000" step="50" value="1300" style="flex:1;accent-color:var(--gold)">
+     </div>
+   </div>
    <div class="card raised">
-     <div class="row kvs"><span class="muted">Performance fee</span><span>$1,300.00</span></div>
-     <div class="row kvs" style="margin-top:6px"><span class="muted">+ Superannuation (12%)</span><span class="gold">$156.00</span></div>
+     <div class="row kvs"><span class="muted">Performance fee</span><span id="calcFee">$1,300.00</span></div>
+     <div class="row kvs" style="margin-top:6px"><span class="muted">+ Superannuation (12%)</span><span class="gold" id="calcSuper">$156.00</span></div>
      <div class="divline"></div>
-     <div class="row kvs"><span class="h3">Total venue pays</span><span class="h3 gold">$1,456.00</span></div>
+     <div class="row kvs"><span class="h3">Total venue pays</span><span class="h3 gold" id="calcTotal">$1,456.00</span></div>
+     <div class="row kvs" style="margin-top:6px"><span class="muted" style="font-size:11px">Each of 4 members</span><span class="muted" style="font-size:11px" id="calcEach">$325 + $39 super</span></div>
    </div>
    <p class="muted" style="margin:2px 2px 12px">Super is added on top — your pay is never reduced. Records kept automatically.</p>
    <button class="btn nav-wrap" data-go="invoice">Preview invoice ›</button>`},
  {id:'invoice',cap:'10 · Invoice — split shown per member, one clean total to the venue',
   html:`<div class="appbar"><span class="back nav-wrap" data-go="creategig">‹</span><div class="h2">Invoice</div></div>
-   <div class="card raised"><div class="row"><div class="h3">The Cricketers Arms</div><span class="pill gold">Draft</span></div><div class="muted">Fri 4 Jul · The Sundowners</div></div>
+   <div class="card raised"><div class="row"><div class="h3" id="invVenue">The Cricketers Arms</div><span class="pill gold">Draft</span></div><div class="muted">Fri 4 Jul · The Sundowners</div></div>
    <div class="section-h">Split — 4 ways even</div>
-   ${['Mia (you)','Dave','Priya','Tom'].map(n=>`<div class="card" style="padding:11px"><div class="row"><div class="row" style="gap:9px"><div class="avatar g">${n[0]}</div><div><div class="h3" style="font-size:14px">${n}</div><div class="muted">$325 gross · $39 super</div></div></div><span class="green" style="font-size:12px">✓ ready</span></div></div>`).join('')}
-   <div class="card raised"><div class="row kvs"><span class="muted">Fee + super</span><span>$1,456.00</span></div><div class="row kvs" style="margin-top:5px"><span class="muted">BandPay fee (2%, venue)</span><span>$26.00</span></div></div>
+   ${['Mia (you)','Dave','Priya','Tom'].map(n=>`<div class="card" style="padding:11px"><div class="row"><div class="row" style="gap:9px"><div class="avatar g">${n[0]}</div><div><div class="h3" style="font-size:14px">${n}</div><div class="muted invShareG">$325 gross · $39 super</div></div></div><span class="green" style="font-size:12px">✓ ready</span></div></div>`).join('')}
+   <div class="card raised"><div class="row kvs"><span class="muted">Fee + super</span><span id="invFeeSuper">$1,456.00</span></div><div class="row kvs" style="margin-top:5px"><span class="muted">BandPay fee (2%, venue)</span><span>$26.00</span></div></div>
    <button class="btn nav-wrap" data-go="tracker">Send invoice ›</button>
    <button class="btn ghost" style="margin-top:9px">Save draft</button>`},
  {id:'tracker',cap:'11 · Payment tracker — live pipeline to "super received by fund"',
   html:`<div class="appbar"><span class="back nav-wrap" data-go="home">‹</span><div class="h2">Payment status</div></div>
-   <div class="card raised"><div class="row"><div><div class="muted">The Cricketers Arms</div><div class="big-amt gold" style="font-size:26px">$1,456</div></div><span class="pill green">On track</span></div></div>
+   <div class="card raised"><div class="row"><div><div class="muted" id="trkVenue">The Cricketers Arms</div><div class="big-amt gold" style="font-size:26px">$<span id="trkTotal">1,456</span></div></div><span class="pill green">On track</span></div></div>
    <div style="padding:6px 4px">
     ${[['done','Invoice sent','done'],['done','Invoice viewed','done'],['done','Payment received','done'],['done','Funds cleared','done'],['now','Payments distributed','now'],['wait','Super → fund (≤7 days)','wait'],['wait','Completed','']].map((s,i,a)=>`
      <div class="pipe"><div class="ic ${s[0]}">${s[0]==='done'?'✓':s[0]==='now'?'•':''}</div><div style="padding-top:1px"><div class="h3" style="font-size:14px">${s[1]}</div>${s[0]==='now'?'<div class="muted">in progress…</div>':s[2]==='wait'?'<div class="muted">SLA timer running</div>':''}</div></div>
@@ -305,6 +319,70 @@ document.querySelectorAll('.phone').forEach(ph=>{
     ph.querySelector('.screen.active').scrollTop=0;
   });
 });
+
+// ---------- live venue search + super calculator (Group 1 core phone) ----------
+(function(){
+  const fmt = n => '$'+n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmt0 = n => '$'+Math.round(n).toLocaleString('en-AU');
+  let VENUES = [];
+  const state = { venue:'The Cricketers Arms', suburb:'', stt:'NSW', fee:1300, members:4 };
+
+  fetch('venues.min.json').then(r=>r.json()).then(d=>{ VENUES=d;
+    const c=document.getElementById('venueCount'); if(c)c.textContent=VENUES.length.toLocaleString('en-AU');
+  }).catch(()=>{});
+
+  function recalc(){
+    const fee=state.fee, sup=fee*0.12, total=fee+sup, each=fee/state.members, eachS=sup/state.members;
+    const set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
+    set('calcFee',fmt(fee)); set('calcSuper',fmt(sup)); set('calcTotal',fmt(total));
+    set('calcEach', fmt0(each)+' + '+fmt0(eachS)+' super');
+    // propagate to invoice + tracker screens
+    set('invVenue', state.venue);
+    set('invTotal', fmt(total)); set('invFeeSuper', fmt(total));
+    set('trkVenue', state.venue); set('trkTotal', Math.round(total).toLocaleString('en-AU'));
+    document.querySelectorAll('.invShareG').forEach(e=>e.textContent=fmt0(each)+' gross · '+fmt0(eachS)+' super');
+    const each39=document.getElementById('trkEach'); if(each39)each39.textContent=fmt0(eachS);
+  }
+
+  function bindVenueSearch(){
+    const inp=document.getElementById('venueInput'), box=document.getElementById('venueResults');
+    if(!inp||inp.dataset.bound)return; inp.dataset.bound='1';
+    const render=list=>{
+      if(!list.length){box.style.display='none';return;}
+      box.innerHTML=list.map(v=>`<div class="vres" data-n="${v.n.replace(/"/g,'&quot;')}" data-s="${(v.s||'').replace(/"/g,'&quot;')}" data-st="${v.st}"
+        style="padding:10px 12px;border-bottom:1px solid var(--div);cursor:pointer;font-size:13px">
+        <div style="font-weight:600">${v.n}</div>
+        <div class="muted" style="font-size:11px">${[v.s,v.st].filter(Boolean).join(' · ')} · ${v.t}</div></div>`).join('');
+      box.style.display='block';
+    };
+    inp.addEventListener('input',()=>{
+      const q=inp.value.trim().toLowerCase();
+      if(q.length<2){box.style.display='none';return;}
+      const hits=[]; for(let i=0;i<VENUES.length&&hits.length<12;i++){ if(VENUES[i].n.toLowerCase().includes(q)) hits.push(VENUES[i]); }
+      render(hits);
+    });
+    inp.addEventListener('focus',()=>{ if(inp.value.trim().length>=2) inp.dispatchEvent(new Event('input')); });
+    box.addEventListener('click',e=>{
+      const r=e.target.closest('.vres'); if(!r)return;
+      state.venue=r.getAttribute('data-n'); state.suburb=r.getAttribute('data-s'); state.stt=r.getAttribute('data-st');
+      inp.value=state.venue; box.style.display='none'; recalc();
+    });
+  }
+  function bindFee(){
+    const num=document.getElementById('feeInput'), rng=document.getElementById('feeRange');
+    if(!num||num.dataset.bound)return; num.dataset.bound='1';
+    const upd=v=>{ state.fee=Math.max(0,parseInt(v)||0); if(num.value!=state.fee)num.value=state.fee; if(rng)rng.value=Math.min(3000,Math.max(200,state.fee)); recalc(); };
+    num.addEventListener('input',()=>upd(num.value));
+    if(rng)rng.addEventListener('input',()=>upd(rng.value));
+  }
+  // re-bind whenever the create-gig screen becomes active (inputs exist only then)
+  const corePhone=document.querySelector('[data-phone="p1c"]');
+  if(corePhone){
+    const obs=new MutationObserver(()=>{ bindVenueSearch(); bindFee(); recalc(); });
+    obs.observe(corePhone,{attributes:true,subtree:true,attributeFilter:['class']});
+    bindVenueSearch(); bindFee(); recalc();
+  }
+})();
 </script>
 </body>
 </html>
