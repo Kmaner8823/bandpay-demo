@@ -219,7 +219,7 @@ const G1 = [
      <div class="pipe"><div class="ic ${s[0]}">${s[0]==='done'?'✓':s[0]==='now'?'•':''}</div><div style="padding-top:1px"><div class="h3" style="font-size:14px">${s[1]}</div>${s[0]==='now'?'<div class="muted">in progress…</div>':s[2]==='wait'?'<div class="muted">SLA timer running</div>':''}</div></div>
      ${i<a.length-1?`<div class="pipe"><div class="ln ${s[0]==='done'?'done':''}"></div></div>`:''}`).join('')}
    </div>
-   <div class="card" style="border-color:rgba(39,194,129,.35)"><span class="muted green">⚡ Payday Super: each member's $39 reaches their fund within 7 days — tracked, not assumed.</span></div>`},
+   <div class="card" style="border-color:rgba(39,194,129,.35)"><span class="muted green">⚡ Payday Super: each member's $<span id="trkEach">39</span> reaches their fund within 7 days — tracked, not assumed.</span></div>`},
 ];
 register('p1c',G1);document.getElementById('g1').innerHTML=phone('p1c',G1);
 
