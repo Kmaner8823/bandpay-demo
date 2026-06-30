@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BandPay — Interactive Prototype</title>
+<style>
+:root{
+  --bg:#0B0B0C; --surface:#161617; --surface2:#1d1d1f; --gold:#C8A24B; --gold-b:#E6C66E;
+  --txt:#FFFFFF; --txt2:#A8A8AD; --ok:#27C281; --warn:#E8A93B; --err:#E5484D; --div:#262628;
+  --goldgrad:linear-gradient(180deg,var(--gold-b),var(--gold));
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#070708;color:var(--txt);font-family:'Inter','SF Pro Display',system-ui,-apple-system,Roboto,sans-serif;
+  padding:32px 16px 80px;line-height:1.45}
+h1.page-title{text-align:center;font-weight:800;letter-spacing:.5px;margin-bottom:6px;
+  background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:26px}
+.sub{text-align:center;color:var(--txt2);margin-bottom:28px;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.sub b{color:var(--gold)}
+.gallery{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;align-items:flex-start;max-width:1500px;margin:0 auto}
+/* phone frame */
+.phone{width:300px;height:640px;background:var(--bg);border-radius:38px;position:relative;overflow:hidden;
+  box-shadow:0 0 0 9px #1a1a1c,0 0 0 11px #2a2a2c,0 26px 60px rgba(0,0,0,.7);flex:0 0 auto}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#000;border-radius:14px;z-index:40}
+.statusbar{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;align-items:center;
+  padding:14px 22px 0;font-size:11px;color:var(--txt);z-index:30;font-weight:600}
+.screen{position:absolute;inset:0;padding:46px 16px 70px;overflow-y:auto;display:none;flex-direction:column}
+.screen.active{display:flex}
+.screen::-webkit-scrollbar{width:0}
+.caption{text-align:center;color:var(--gold);font-size:12px;margin-top:12px;font-weight:600;letter-spacing:.4px;width:300px}
+.caption span{display:block;color:var(--txt2);font-weight:400;margin-top:3px;font-size:11px;letter-spacing:0}
+.unit{display:flex;flex-direction:column;align-items:center}
+
+/* shared components */
+.logo-img{width:150px;display:block;margin:0 auto}
+.btn{background:var(--goldgrad);color:#1a1408;border:none;border-radius:12px;padding:14px;font-weight:700;font-size:15px;
+  width:100%;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.sec{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn.ok{background:var(--ok);color:#04110a}
+.btn.ghost{background:var(--surface2);color:var(--txt)}
+.btn.sm{padding:9px 14px;width:auto;font-size:13px;border-radius:10px}
+.card{background:var(--surface);border:1px solid var(--div);border-radius:16px;padding:15px;margin-bottom:12px}
+.card.raised{background:var(--surface2)}
+.row{display:flex;justify-content:space-between;align-items:center}
+.muted{color:var(--txt2);font-size:12.5px}
+.lbl{color:var(--txt2);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.h2{font-size:19px;font-weight:700;margin-bottom:3px}
+.h3{font-size:15px;font-weight:700}
+.big-amt{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.gold{color:var(--gold)} .green{color:var(--ok)} .t2{color:var(--txt2)}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600}
+.pill.gold{background:rgba(200,162,75,.15);color:var(--gold);border:1px solid rgba(200,162,75,.35)}
+.pill.green{background:rgba(39,194,129,.15);color:var(--ok);border:1px solid rgba(39,194,129,.35)}
+.pill.warn{background:rgba(232,169,59,.15);color:var(--warn);border:1px solid rgba(232,169,59,.35)}
+.divline{height:1px;background:var(--div);margin:11px 0}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--goldgrad);color:#1a1408;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto}
+.avatar.g{background:linear-gradient(135deg,#3a3a3d,#222)}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:60px;background:rgba(15,15,16,.96);border-top:1px solid var(--div);
+  display:flex;z-index:30;backdrop-filter:blur(8px)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--txt2);font-size:9.5px;cursor:pointer}
+.tab.on{color:var(--gold)}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+.appbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.appbar .h2{margin:0}
+.back{color:var(--gold);font-size:22px;cursor:pointer;line-height:1}
+.field{background:var(--surface2);border:1px solid var(--div);border-radius:11px;padding:12px;margin-bottom:10px;font-size:14px}
+.field .t2{font-size:11px;display:block;margin-bottom:2px}
+.step-dots{display:flex;gap:6px;justify-content:center;margin:6px 0 16px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--div)}.dot.on{background:var(--gold);width:20px;border-radius:4px}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--div);
+  border-radius:20px;padding:5px 11px;font-size:11.5px;margin:0 5px 7px 0}
+.badge .v{color:var(--ok);font-weight:700}
+.badge.gold{border-color:rgba(200,162,75,.4)}
+.tick{width:15px;height:15px;border-radius:50%;background:var(--ok);color:#04110a;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900}
+.pipe{display:flex;align-items:flex-start;gap:11px;margin-bottom:2px}
+.pipe .ic{width:22px;height:22px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+.pipe .ic.done{background:var(--ok);color:#04110a}.pipe .ic.now{background:var(--gold);color:#1a1408}.pipe .ic.wait{background:var(--surface2);color:var(--txt2);border:1px solid var(--div)}
+.pipe .ln{width:2px;height:20px;margin:1px 10px;background:var(--div)}
+.pipe .ln.done{background:var(--ok)}
+.kvs{font-variant-numeric:tabular-nums}
+.barwrap{display:flex;align-items:flex-end;gap:7px;height:90px;margin:10px 0}
+.bar{flex:1;background:var(--goldgrad);border-radius:5px 5px 0 0;min-height:6px}
+.bar.g{background:#2c2c2f}
+.section-h{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--txt2);margin:6px 2px 9px}
+.thumb{width:100%;height:74px;border-radius:10px;background:linear-gradient(135deg,#2a2a2d,#161617);border:1px solid var(--div);
+  display:flex;align-items:center;justify-content:center;color:var(--txt2);font-size:11px}
+.qa{display:flex;gap:9px;margin-bottom:14px}
+.qa>div{flex:1;background:var(--surface);border:1px solid var(--div);border-radius:13px;padding:12px 8px;text-align:center;font-size:11px;cursor:pointer}
+.qa .ic{font-size:18px;margin-bottom:5px}
+a.nav{all:unset;cursor:pointer;display:block}
+.legend{max-width:1100px;margin:10px auto 30px;color:var(--txt2);font-size:13px;text-align:center;line-height:1.7}
+.legend b{color:var(--gold)}
+.grouphdr{width:100%;max-width:1500px;margin:14px auto 2px;color:var(--gold-b);font-weight:700;font-size:15px;
+  letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--div);padding-bottom:8px}
+</style>
+</head>
+<body>
+
+<h1 class="page-title">BANDPAY — INTERACTIVE PROTOTYPE</h1>
+<p class="sub">One Payment In. <b>Everyone</b> Gets Paid.</p>
+<p class="legend">
+Tap inside any phone to move through its flow. Three journeys are mocked end-to-end:
+<b>① The core money + super loop</b>, <b>② The subcontractor swap</b>, and
+<b>③ The verified social / hire network</b>. Built in the locked matte-black + metallic-gold language.
+</p>
+
+<!-- ============ GROUP 1: CORE FLOW ============ -->
+<div class="grouphdr">① Core — onboard, plan the gig, get everyone paid &amp; super'd</div>
+<div class="gallery" id="g1"></div>
+
+<!-- ============ GROUP 2: SUBCONTRACTOR ============ -->
+<div class="grouphdr">② Subcontractor swap — member out sick, sub fills the chair (compliant for one gig)</div>
+<div class="gallery" id="g2"></div>
+
+<!-- ============ GROUP 3: SOCIAL ============ -->
+<div class="grouphdr">③ Social — verified endorsements (venue→band, musician→musician) &amp; find-a-sub</div>
+<div class="gallery" id="g3"></div>
+
+<script>
+// ---------- helpers ----------
+const SB = `<div class="statusbar"><span>9:41</span><span>5G ▮▮▮ 100%</span></div><div class="notch"></div>`;
+function tab(active){
+  const t=[['home','Home','M3 11l9-8 9 8M5 10v10h14V10'],
+    ['bands','Bands','M7 18V5l12-2v13M9 9l10-2M7 18a2 2 0 11-4 0 2 2 0 014 0zm12-2a2 2 0 11-4 0 2 2 0 014 0z'],
+    ['pay','Payments','M3 6h18v12H3zM3 10h18'],
+    ['reports','Reports','M5 19V9M10 19V5M15 19v-7M20 19v-4'],
+    ['set','Settings','M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l1.5 2.5-2 2-2.5-1-1 2h-4l-1-2-2.5 1-2-2L4 12l-1.5-2.5 2-2 2.5 1 1-2h4l1 2 2.5-1 2 2z']];
+  return `<div class="tabbar">${t.map(x=>`<div class="tab ${x[0]===active?'on':''}"><svg viewBox="0 0 24 24"><path d="${x[2]}"/></svg>${x[1]}</div>`).join('')}</div>`;
+}
+// phone builder: screens = [{id, html, cap}], nav via data-go
+function phone(unitId, screens, startCap){
+  const scr = screens.map((s,i)=>`<div class="screen ${i===0?'active':''}" data-s="${s.id}">${s.html}</div>`).join('');
+  return `<div class="unit">
+    <div class="phone" data-phone="${unitId}">${SB}${scr}</div>
+    <div class="caption" data-cap="${unitId}">${startCap||screens[0].cap}</div>
+  </div>`;
+}
+const caps = {}; // unitId -> {screenId:caption}
+function register(unitId,screens){screens.forEach(s=>{caps[unitId]=caps[unitId]||{};caps[unitId][s.id]=s.cap;});}
+
+// =================================================================
+// GROUP 1 — CORE
+// =================================================================
+const G1 = [
+ {id:'splash',cap:'1 · Splash — brand-first, builds trust on launch',
+  html:`<div style="margin:auto 0;text-align:center" class="nav-wrap" data-go="login">
+    <img class="logo-img" src="../assets/LOGO.V1.0.png" style="width:200px">
+    <p style="color:var(--txt2);font-size:12px;letter-spacing:2px;margin-top:8px">ONE PAYMENT IN. <span class="gold">EVERYONE</span> GETS PAID.</p>
+    <p style="color:var(--gold);font-size:11px;margin-top:130px">tap to continue ›</p></div>`},
+ {id:'login',cap:'2 · Welcome — log in or join (musician = free forever)',
+  html:`<div style="margin-top:18px;text-align:center"><img class="logo-img" src="../assets/LOGO.V1.0.png"></div>
+   <div style="margin-top:auto"></div>
+   <div class="field"><span class="t2">Email or mobile</span>mia@soundcheck.live</div>
+   <div class="field"><span class="t2">Password</span>••••••••••</div>
+   <button class="btn nav-wrap" data-go="home" style="margin-top:4px">Log in</button>
+   <button class="btn sec nav-wrap" data-go="setup" style="margin-top:10px">Create account</button>
+   <p class="muted" style="text-align:center;margin-top:14px">Forgot password?</p>`},
+ {id:'setup',cap:'3 · Profile setup — 5 steps, ~5 min, reused across every band',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="login">‹</span><div class="h2">Set up profile</div></div>
+   <div class="step-dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+   <div class="lbl">Step 4 of 5 · Tax &amp; Super</div>
+   <div class="field"><span class="t2">ABN (validated against ABR ✓)</span>51 824 753 556 <span class="pill green" style="float:right">Valid</span></div>
+   <div class="field"><span class="t2">TFN (encrypted · write-only)</span>••• ••• •••</div>
+   <div class="field"><span class="t2">Super fund</span>AustralianSuper</div>
+   <div class="field"><span class="t2">Member number</span>A1029384756</div>
+   <div class="card" style="border-color:rgba(200,162,75,.35)"><div class="row"><span class="muted">🔒 We deem you an <span class="gold">employee for super</span> (s12(8)) — even with an ABN. Super is handled for you.</span></div></div>
+   <button class="btn nav-wrap" data-go="home">Continue</button>`},
+ {id:'home',cap:'5 · Home — one glance: next gig, what is owed, quick actions',
+  html:`<div class="appbar"><div class="avatar">M</div><div><div class="h3">Hi, Mia 👋</div><div class="muted">3 bands · available for subs</div></div></div>
+   <div class="card raised"><div class="lbl">This month</div><div class="row"><div><div class="big-amt gold">$1,840</div><div class="muted">earned · super on top</div></div><div style="text-align:right"><div class="h3 green">$220</div><div class="muted">super remitted</div></div></div></div>
+   <div class="qa"><div class="nav-wrap" data-go="creategig"><div class="ic">🎤</div>New gig</div><div><div class="ic">⚡</div>Instant pay</div><div class="nav-wrap" data-go="profilepub"><div class="ic">⭐</div>My profile</div></div>
+   <div class="section-h">Upcoming gigs</div>
+   <div class="card nav-wrap" data-go="creategig"><div class="row"><div><div class="h3">The Cricketers Arms</div><div class="muted">Fri 4 Jul · 8:00pm · 4-piece</div></div><span class="pill gold">Planned</span></div></div>
+   <div class="card"><div class="row"><div><div class="h3">Town Hall Hotel</div><div class="muted">Sat 5 Jul · 9:00pm · 3-piece</div></div><span class="pill warn">Sub needed</span></div></div>
+   <div class="section-h">Recent</div>
+   <div class="card nav-wrap" data-go="tracker"><div class="row"><div><div class="h3">Royal Oak · Fri 27 Jun</div><div class="muted green">✓ Paid $300 · super sorted</div></div><span style="font-size:18px">›</span></div></div>
+   ${tab('home')}`},
+ {id:'creategig',cap:'9 · Create gig — enter the fee, super auto-calculates. No jargon.',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="home">‹</span><div class="h2">New gig</div></div>
+   <div class="field"><span class="t2">Venue</span>The Cricketers Arms</div>
+   <div class="field"><span class="t2">Date &amp; time</span>Fri 4 Jul 2026 · 8:00pm</div>
+   <div class="field"><span class="t2">Band</span>The Sundowners (4-piece)</div>
+   <div class="field"><span class="t2">Performance fee</span>$1,300.00</div>
+   <div class="card raised">
+     <div class="row kvs"><span class="muted">Performance fee</span><span>$1,300.00</span></div>
+     <div class="row kvs" style="margin-top:6px"><span class="muted">+ Superannuation (12%)</span><span class="gold">$156.00</span></div>
+     <div class="divline"></div>
+     <div class="row kvs"><span class="h3">Total venue pays</span><span class="h3 gold">$1,456.00</span></div>
+   </div>
+   <p class="muted" style="margin:2px 2px 12px">Super is added on top — your pay is never reduced. Records kept automatically.</p>
+   <button class="btn nav-wrap" data-go="invoice">Preview invoice ›</button>`},
+ {id:'invoice',cap:'10 · Invoice — split shown per member, one clean total to the venue',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="creategig">‹</span><div class="h2">Invoice</div></div>
+   <div class="card raised"><div class="row"><div class="h3">The Cricketers Arms</div><span class="pill gold">Draft</span></div><div class="muted">Fri 4 Jul · The Sundowners</div></div>
+   <div class="section-h">Split — 4 ways even</div>
+   ${['Mia (you)','Dave','Priya','Tom'].map(n=>`<div class="card" style="padding:11px"><div class="row"><div class="row" style="gap:9px"><div class="avatar g">${n[0]}</div><div><div class="h3" style="font-size:14px">${n}</div><div class="muted">$325 gross · $39 super</div></div></div><span class="green" style="font-size:12px">✓ ready</span></div></div>`).join('')}
+   <div class="card raised"><div class="row kvs"><span class="muted">Fee + super</span><span>$1,456.00</span></div><div class="row kvs" style="margin-top:5px"><span class="muted">BandPay fee (2%, venue)</span><span>$26.00</span></div></div>
+   <button class="btn nav-wrap" data-go="tracker">Send invoice ›</button>
+   <button class="btn ghost" style="margin-top:9px">Save draft</button>`},
+ {id:'tracker',cap:'11 · Payment tracker — live pipeline to "super received by fund"',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="home">‹</span><div class="h2">Payment status</div></div>
+   <div class="card raised"><div class="row"><div><div class="muted">The Cricketers Arms</div><div class="big-amt gold" style="font-size:26px">$1,456</div></div><span class="pill green">On track</span></div></div>
+   <div style="padding:6px 4px">
+    ${[['done','Invoice sent','done'],['done','Invoice viewed','done'],['done','Payment received','done'],['done','Funds cleared','done'],['now','Payments distributed','now'],['wait','Super → fund (≤7 days)','wait'],['wait','Completed','']].map((s,i,a)=>`
+     <div class="pipe"><div class="ic ${s[0]}">${s[0]==='done'?'✓':s[0]==='now'?'•':''}</div><div style="padding-top:1px"><div class="h3" style="font-size:14px">${s[1]}</div>${s[0]==='now'?'<div class="muted">in progress…</div>':s[2]==='wait'?'<div class="muted">SLA timer running</div>':''}</div></div>
+     ${i<a.length-1?`<div class="pipe"><div class="ln ${s[0]==='done'?'done':''}"></div></div>`:''}`).join('')}
+   </div>
+   <div class="card" style="border-color:rgba(39,194,129,.35)"><span class="muted green">⚡ Payday Super: each member's $39 reaches their fund within 7 days — tracked, not assumed.</span></div>`},
+];
+register('p1c',G1);document.getElementById('g1').innerHTML=phone('p1c',G1);
+
+// =================================================================
+// GROUP 2 — SUBCONTRACTOR SWAP
+// =================================================================
+const G2=[
+ {id:'gigs',cap:'Band gig — Sat 5 Jul, but Tom just called in sick',
+  html:`<div class="appbar"><div class="avatar">D</div><div><div class="h3">The Sundowners</div><div class="muted">Dave · band admin</div></div></div>
+   <div class="card" style="border-color:rgba(232,169,59,.45)"><div class="row"><div><div class="h3">Town Hall Hotel</div><div class="muted">Sat 5 Jul · 9:00pm</div></div><span class="pill warn">Tom out 🤒</span></div>
+     <div class="divline"></div><div class="muted">Tom (drums) unavailable. The chair needs a sub — kept fully compliant for this one gig.</div>
+     <button class="btn sm nav-wrap" data-go="findsub" style="width:100%;margin-top:11px">Find a sub ›</button></div>
+   <div class="section-h">Why this matters</div>
+   <div class="card"><span class="muted">A sub is a <span class="gold">new deemed-employee</span> for this gig only — their own super, TFN/ABN &amp; record. BandPay handles it; you avoid the #1 manual mistake (paying cash, forgetting super, carrying the liability).</span></div>
+   ${tab('bands')}`},
+ {id:'findsub',cap:'Find-a-sub — money-verified players, ranked by "Great Sub" + area',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="gigs">‹</span><div class="h2">Find a sub — drums</div></div>
+   <div class="field"><span class="t2">Filters</span>Drums · within 15km · Sat 5 Jul · available now</div>
+   ${[['Jordan R.','Inner West · 3.2km','Great Sub',14,true],['Casey L.','Newtown · 5.1km','Great Sub',9,true],['Sam P.','Marrickville · 6.8km','Reliability',6,false]].map(p=>`
+     <div class="card nav-wrap" data-go="subprofile"><div class="row"><div class="row" style="gap:10px"><div class="avatar g">${p[0][0]}</div><div><div class="h3" style="font-size:14px">${p[0]} ${p[4]?'<span class="tick">✓</span>':''}</div><div class="muted">${p[1]}</div></div></div><span class="pill green">● avail</span></div>
+       <div style="margin-top:9px"><span class="badge gold"><span class="v">★</span> ${p[2]} <span class="v">${p[3]}</span></span><span class="muted" style="font-size:10.5px">2 mutual bandmates</span></div></div>`).join('')}
+   <p class="muted" style="text-align:center;margin-top:6px">All players verified by real gig history ✓</p>`},
+ {id:'subprofile',cap:'Sub profile — verified gig card; one tap to bring into the gig',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="findsub">‹</span><div class="h2">Jordan R.</div></div>
+   <div class="card raised"><div class="row" style="gap:12px"><div class="avatar" style="width:54px;height:54px;font-size:20px">J</div><div><div class="h3">Jordan R. <span class="tick">✓</span></div><div class="muted">Drums · Inner West · travels 20km</div><div class="muted green" style="margin-top:2px">● Available for last-minute subs</div></div></div></div>
+   <div class="section-h">Verified stats</div>
+   <div class="row" style="gap:9px;margin-bottom:12px">${[['127','gigs'],['34','venues'],['9','bands']].map(s=>`<div class="card" style="flex:1;text-align:center;margin:0;padding:11px"><div class="h2 gold">${s[0]}</div><div class="muted">${s[1]}</div></div>`).join('')}</div>
+   <div class="section-h">Endorsements (from players)</div>
+   <div style="margin-bottom:8px"><span class="badge"><span class="v">★</span> Great Sub <span class="v">14</span></span><span class="badge"><span class="v">★</span> Quick Learner <span class="v">11</span></span><span class="badge"><span class="v">★</span> Reliability <span class="v">19</span></span><span class="badge"><span class="v">★</span> Musicianship <span class="v">8</span></span></div>
+   <button class="btn nav-wrap" data-go="subconfirm">Invite to Sat 5 Jul gig ›</button>`},
+ {id:'subconfirm',cap:'Swap done — Jordan slotted in, super isolated to this gig, auto-reverts',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="subprofile">‹</span><div class="h2">Sub confirmed</div></div>
+   <div style="text-align:center;margin:18px 0"><div class="avatar" style="width:64px;height:64px;font-size:28px;margin:0 auto;background:var(--ok);color:#04110a">✓</div><div class="h2" style="margin-top:12px">Jordan is in for Sat 5 Jul</div><div class="muted">Roster auto-reverts to Tom after this gig</div></div>
+   <div class="card raised"><div class="lbl">This gig — Town Hall Hotel</div>
+     <div class="row kvs"><span class="muted">Jordan's share</span><span>$300.00</span></div>
+     <div class="row kvs" style="margin-top:5px"><span class="muted">Jordan's super → his fund</span><span class="gold">$36.00</span></div>
+     <div class="row kvs" style="margin-top:5px"><span class="muted">Roster swap fee</span><span>$3.00</span></div>
+     <div class="divline"></div>
+     <div class="row"><span class="muted">Tom (this gig only)</span><span class="t2">paused · no charge</span></div></div>
+   <div class="card" style="border-color:rgba(39,194,129,.35)"><span class="muted green">✓ Fully compliant: Jordan recorded as a one-gig deemed-employee with his own super &amp; records. You carry no liability.</span></div>
+   <button class="btn ok nav-wrap" data-go="gigs">Done</button>`},
+];
+register('p2',G2);document.getElementById('g2').innerHTML=phone('p2',G2);
+
+// =================================================================
+// GROUP 3 — SOCIAL
+// =================================================================
+const G3=[
+ {id:'profilepub',cap:'My public gig-card — self-updating skills & availability advert',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="profilepub">‹</span><div class="h2">My profile</div><span style="margin-left:auto" class="gold nav-wrap" data-go="endorseprompt">Preview ›</span></div>
+   <div class="card raised"><div class="row" style="gap:12px"><div class="avatar" style="width:54px;height:54px;font-size:20px">M</div><div><div class="h3">Mia Carter <span class="tick">✓</span></div><div class="muted">Vocals · Rhythm guitar</div><div class="muted green">● Available · open to subs</div></div></div>
+     <div style="margin-top:10px"><span class="pill gold">Indie</span> <span class="pill gold">Covers</span> <span class="pill gold">Can MD</span> <span class="pill gold">Has PA</span></div>
+     <div class="muted" style="margin-top:9px">📍 Inner West Sydney · travels 25km</div></div>
+   <div class="row" style="gap:9px;margin-bottom:12px">${[['84','gigs'],['22','venues'],['3','bands']].map(s=>`<div class="card" style="flex:1;text-align:center;margin:0;padding:10px"><div class="h2 gold">${s[0]}</div><div class="muted">${s[1]}</div></div>`).join('')}</div>
+   <div class="section-h">Endorsements from players</div>
+   <div><span class="badge"><span class="v">★</span> Reliability <span class="v">22</span></span><span class="badge"><span class="v">★</span> Crowd Engagement <span class="v">15</span></span><span class="badge"><span class="v">★</span> Musicianship <span class="v">12</span></span><span class="badge"><span class="v">★</span> Versatility <span class="v">7</span></span></div>
+   <p class="muted" style="font-size:10.5px;margin-top:4px">Every badge backed by verified shared gigs · positive-only</p>
+   ${tab('set')}`},
+ {id:'endorseprompt',cap:'One-tap prompt — surfaces right after a gig settles (no forms)',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="profilepub">‹</span><div class="h2">Great gig! 🎸</div></div>
+   <div class="card raised"><div class="muted">Royal Oak · Fri 27 Jun · everyone got paid ✓</div><div class="h3" style="margin-top:5px">Endorse who you played with</div></div>
+   <div class="section-h">Your bandmates that night</div>
+   ${[['Dave','Musicianship'],['Priya','Reliability'],['Tom','Great Sub']].map(p=>`
+     <div class="card"><div class="row"><div class="row" style="gap:10px"><div class="avatar g">${p[0][0]}</div><div class="h3" style="font-size:14px">${p[0]}</div></div><button class="btn sm">+ ${p[1]}</button></div></div>`).join('')}
+   <div class="card" style="border-color:var(--div)"><span class="muted">Positive-only — you give a badge or nothing. No ratings, nothing negative, ever.</span></div>
+   <button class="btn nav-wrap" data-go="bandprofile">Done · see a band profile ›</button>`},
+ {id:'bandprofile',cap:'Band profile — VENUE endorses the BAND as a unit (rebooking flywheel)',
+  html:`<div class="appbar"><span class="back nav-wrap" data-go="endorseprompt">‹</span><div class="h2">The Sundowners</div></div>
+   <div class="card raised"><div class="row" style="gap:12px"><div class="avatar" style="width:54px;height:54px;font-size:18px">🎵</div><div><div class="h3">The Sundowners <span class="tick">✓</span></div><div class="muted">4-piece · Indie / Covers · Inner West</div></div></div>
+     <div class="row" style="gap:8px;margin-top:11px">${[['142','gigs'],['38','venues']].map(s=>`<div style="flex:1;text-align:center"><div class="h3 gold">${s[0]}</div><div class="muted">${s[1]}</div></div>`).join('')}</div></div>
+   <div class="section-h">Venue endorsements — band as a whole</div>
+   <div style="margin-bottom:6px"><span class="badge gold"><span class="v">★</span> Would Book Again <span class="v">17</span></span><span class="badge gold"><span class="v">★</span> Draws a Crowd <span class="v">12</span></span><span class="badge gold"><span class="v">★</span> Professional <span class="v">9</span></span></div>
+   <p class="muted" style="font-size:10.5px">Only venues that <span class="gold">actually paid</span> this band can endorse — the whole unit, never individuals.</p>
+   <div class="section-h" style="margin-top:14px">Members</div>
+   <div class="row" style="gap:6px">${['Mia','Dave','Priya','Tom'].map(n=>`<div style="text-align:center;flex:1"><div class="avatar g" style="margin:0 auto">${n[0]}</div><div class="muted" style="margin-top:4px;font-size:10px">${n}</div></div>`).join('')}</div>
+   <button class="btn nav-wrap" data-go="venueview" style="margin-top:16px">See venue's view ›</button>`},
+ {id:'venueview',cap:'Venue view — endorse the band + rebook in one tap (the flywheel)',
+  html:`<div class="appbar"><div class="avatar">🍺</div><div><div class="h3">The Cricketers Arms</div><div class="muted">Sam · venue manager</div></div></div>
+   <div class="card raised"><div class="muted">Last night · The Sundowners</div><div class="h3" style="margin-top:3px">How was the gig?</div>
+     <div style="margin-top:11px"><span class="badge gold" style="cursor:pointer">+ Would Book Again</span><span class="badge gold" style="cursor:pointer">+ Draws a Crowd</span><span class="badge gold" style="cursor:pointer">+ Professional</span></div>
+     <p class="muted" style="font-size:10.5px;margin-top:6px">You're endorsing the band as a whole 👍</p></div>
+   <button class="btn">★ Endorse The Sundowners</button>
+   <div class="card nav-wrap" data-go="venueview" style="margin-top:14px"><div class="row"><div><div class="h3" style="font-size:14px">Rebook for Fri 18 Jul?</div><div class="muted">Same fee · super auto-calculated</div></div><span class="pill gold">1-tap</span></div></div>
+   <div class="card" style="border-color:rgba(200,162,75,.35)"><span class="muted">💡 Endorse → rebook → another compliant, verified gig. The loop that grows the network.</span></div>
+   ${tab('bands')}`},
+];
+register('p3',G3);document.getElementById('g3').innerHTML=phone('p3',G3);
+
+// ---------- navigation engine ----------
+document.querySelectorAll('.phone').forEach(ph=>{
+  ph.addEventListener('click',e=>{
+    const t=e.target.closest('[data-go]');if(!t)return;
+    const go=t.getAttribute('data-go');const uid=ph.getAttribute('data-phone');
+    ph.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.getAttribute('data-s')===go));
+    const cap=document.querySelector(`[data-cap="${uid}"]`);
+    if(cap&&caps[uid]&&caps[uid][go])cap.innerHTML=caps[uid][go];
+    ph.querySelector('.screen.active').scrollTop=0;
+  });
+});
+</script>
+</body>
+</html>

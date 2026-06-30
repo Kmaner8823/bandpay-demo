@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BandPay — One Payment In. Everyone Gets Paid.</title>
+<meta name="description" content="BandPay — the Australian app that pays bands, handles superannuation automatically, and keeps ATO-grade records. Interactive prototype.">
+<style>
+:root{--bg:#0B0B0C;--surface:#161617;--gold:#C8A24B;--gold-b:#E6C66E;--txt:#fff;--txt2:#A8A8AD;--div:#262628;--ok:#27C281}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#17140c,#070708 60%);color:var(--txt);
+ font-family:'Inter',system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;text-align:center;padding:40px 20px 70px;line-height:1.55}
+.logo{width:230px;max-width:62vw;margin:20px auto 6px;display:block;filter:drop-shadow(0 8px 30px rgba(200,162,75,.25))}
+.tag{color:var(--txt2);letter-spacing:3px;text-transform:uppercase;font-size:13px;margin-bottom:6px}
+.tag b{color:var(--gold)}
+h1{font-size:clamp(26px,5vw,42px);font-weight:800;margin:26px auto 10px;max-width:760px;line-height:1.15;
+ background:linear-gradient(180deg,#fff,#cbb27a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lede{color:var(--txt2);max-width:600px;margin:0 auto 30px;font-size:17px}
+.lede b{color:#fff}
+.cta{display:inline-block;background:linear-gradient(180deg,var(--gold-b),var(--gold));color:#1a1408;font-weight:800;
+ text-decoration:none;padding:16px 34px;border-radius:14px;font-size:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 30px rgba(200,162,75,.25)}
+.cta.sec{background:transparent;color:var(--gold);border:1.5px solid var(--gold);box-shadow:none;margin-left:10px}
+.btns{margin-bottom:14px}
+.note{color:var(--txt2);font-size:13px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:920px;margin:50px auto 0}
+.card{background:var(--surface);border:1px solid var(--div);border-radius:18px;padding:22px;text-align:left}
+.card .ic{font-size:24px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{color:var(--txt2);font-size:14px}
+.foot{color:#555;font-size:12px;margin-top:54px}
+.pill{display:inline-block;background:rgba(39,194,129,.12);color:var(--ok);border:1px solid rgba(39,194,129,.3);
+ border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;margin-bottom:24px}
+</style>
+</head>
+<body>
+  <img class="logo" src="assets/LOGO.V1.0.png" alt="BandPay">
+  <div class="tag">One Payment In. <b>Everyone</b> Gets Paid.</div>
+
+  <div style="margin-top:34px"><span class="pill">● Interactive prototype — tap through it</span></div>
+  <h1>The app that pays the band, sorts the super, and keeps the records.</h1>
+  <p class="lede">A venue pays once. <b>BandPay</b> splits it across the band, calculates and
+   remits <b>superannuation</b>, handles tax, and keeps ATO-grade records — automatically.
+   Built for working Australian musicians.</p>
+
+  <div class="btns">
+    <a class="cta" href="prototype/bandpay-prototype.html">▶ Open the prototype</a>
+    <a class="cta sec" href="prototype/bandpay-prototype.html">See the flows</a>
+  </div>
+  <div class="note">Best on a phone or narrow window · three full journeys mocked end-to-end</div>
+
+  <div class="grid">
+    <div class="card"><div class="ic">💸</div><h3>One payment, split fairly</h3><p>The venue pays a single total; every musician gets their share instantly — their pay is never reduced by fees.</p></div>
+    <div class="card"><div class="ic">🛡️</div><h3>Super, handled</h3><p>12% super calculated and sent to each player's fund within days — meeting the new Payday Super rules musicians don't even know apply to them.</p></div>
+    <div class="card"><div class="ic">🎸</div><h3>Sub in a sick member</h3><p>Member out? Drop in a verified sub for one gig — fully compliant, auto-reverts after. No cash-in-hand mistakes.</p></div>
+    <div class="card"><div class="ic">⭐</div><h3>Verified reputation</h3><p>Endorsements backed by real, paid gigs — impossible to fake. Venues endorse bands; players endorse players. Positive-only.</p></div>
+    <div class="card"><div class="ic">🔎</div><h3>Find-a-sub network</h3><p>Search money-verified players by instrument, area and availability. Reputation that gets you hired.</p></div>
+    <div class="card"><div class="ic">🧾</div><h3>Tax time, sorted</h3><p>One clean, ATO-ready statement — income, super and tax, reconciled to the cent.</p></div>
+  </div>
+
+  <div class="foot">BandPay · a Yowie IT concept · prototype only — no real money, accounts or data.</div>
+</body>
+</html>
